@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1f3a5f">
+<title>Léxico</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{--bg:#f6f3ee;--card:#fff;--ink:#1d2430;--mut:#6b7280;--line:#e6e0d6;--pri:#1f3a5f;--pri2:#2f5d8f;--acc:#c8792a;--ok:#2e7d4f;--bad:#b4433a;--soft:#eef2f7;--r:16px;--serif:Georgia,"Times New Roman",serif}
+@media (prefers-color-scheme: dark){:root{--bg:#12161c;--card:#1b212a;--ink:#e9edf2;--mut:#9aa4b2;--line:#2a323d;--pri:#8fb4e0;--pri2:#a9c7ec;--acc:#e3a35e;--ok:#5cc28a;--bad:#e2756b;--soft:#222a35}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{position:sticky;top:0;z-index:5;background:var(--bg);padding:calc(env(safe-area-inset-top) + 12px) 18px 8px;display:flex;align-items:center;justify-content:space-between}
+header h1{font:700 22px/1 var(--serif);margin:0;color:var(--pri)}
+header small{font-size:11px;color:var(--mut)}
+main{padding:4px 16px calc(env(safe-area-inset-bottom) + 96px);max-width:620px;margin:0 auto}
+.view{display:none}.view.on{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px;margin:12px 0}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:4px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px;text-align:center}
+.stat b{display:block;font:700 22px/1.1 var(--serif);color:var(--pri)}
+.stat span{font-size:11px;color:var(--mut);text-transform:uppercase;letter-spacing:.04em}
+.chip{display:inline-block;font-size:11px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--acc);background:rgba(200,121,42,.12);padding:3px 9px;border-radius:99px}
+.word{font:700 36px/1.1 var(--serif);margin:10px 0 4px;word-break:break-word}
+.wrow{display:flex;align-items:center;gap:10px}
+.def{font-size:17px;margin:6px 0}
+.ej{font-style:italic;color:var(--mut);border-left:3px solid var(--acc);padding-left:10px;margin:10px 0}
+.syn{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.syn span{background:var(--soft);border-radius:99px;padding:4px 10px;font-size:13px}
+h2{font:700 20px/1.2 var(--serif);margin:18px 0 4px}
+h3{font-size:13px;margin:0 0 8px;color:var(--mut);text-transform:uppercase;letter-spacing:.05em}
+.mut{color:var(--mut);font-size:14px}
+button{font:600 15px system-ui,sans-serif;border:0;border-radius:12px;padding:12px 16px;cursor:pointer;background:var(--pri);color:#fff}
+@media (prefers-color-scheme: dark){button{color:#0f1520}}
+button.sec{background:var(--soft);color:var(--ink)}
+button.ghost{background:transparent;color:var(--pri);padding:8px 10px}
+button:disabled{opacity:.5}
+button.icon{width:40px;height:40px;padding:0;border-radius:50%;background:var(--soft);color:var(--pri);font-size:18px;flex:none}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1}
+textarea,input,select{width:100%;font:15px system-ui,sans-serif;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin:6px 0}
+textarea{min-height:90px;resize:vertical}
+.opts{display:grid;gap:8px;margin-top:12px}
+.opt{background:var(--soft);color:var(--ink);text-align:left;font-weight:500}
+.opt.ok{outline:2px solid var(--ok);background:rgba(46,125,79,.18)}
+.opt.bad{outline:2px solid var(--bad);background:rgba(180,67,58,.15)}
+.seg{display:flex;background:var(--soft);border-radius:12px;padding:4px;gap:4px;margin:8px 0}
+.seg button{flex:1;background:transparent;color:var(--mut);padding:9px 4px;font-size:13px}
+.seg button.on{background:var(--card);color:var(--pri);box-shadow:0 1px 3px rgba(0,0,0,.1)}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:flex;padding:6px 6px calc(env(safe-area-inset-bottom) + 6px);z-index:9}
+nav button{flex:1;background:transparent;color:var(--mut);padding:6px 2px;font-size:11px;display:flex;flex-direction:column;align-items:center;gap:2px}
+nav button i{font-style:normal;font-size:20px;line-height:1}nav button.on{color:var(--pri)}
+.fb{margin-top:12px;padding:12px;border-radius:12px;background:var(--soft);font-size:14px}
+.fb.ok{border-left:4px solid var(--ok)}.fb.bad{border-left:4px solid var(--bad)}
+.timer{font:700 64px/1 var(--serif);text-align:center;color:var(--pri);margin:14px 0}
+.big3{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:10px 0}.big3 span{font:700 18px var(--serif);background:var(--soft);padding:8px 14px;border-radius:12px}
+.list .it{border-bottom:1px solid var(--line);padding:12px 2px;cursor:pointer}.list .it:last-child{border:0}
+.it .top{display:flex;justify-content:space-between;align-items:center;gap:8px}.it .top b{font:600 18px var(--serif)}
+.it .more{display:none;margin-top:6px;font-size:14px}.it.open .more{display:block}
+.lvl{display:flex;gap:3px}.lvl i{width:7px;height:7px;border-radius:50%;background:var(--line)}.lvl i.f{background:var(--ok)}
+.tag{font-size:10px;color:var(--mut);border:1px solid var(--line);border-radius:6px;padding:1px 5px;margin-left:6px;font-family:system-ui}
+.flash{min-height:230px;display:flex;flex-direction:column;justify-content:center}
+.prog{height:6px;background:var(--soft);border-radius:9px;overflow:hidden;margin:8px 0}.prog div{height:100%;background:var(--acc);transition:width .3s}
+.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 84px);transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;transition:.3s;pointer-events:none;z-index:20;max-width:90vw}
+.toast.on{opacity:1}
+.tip{background:linear-gradient(135deg,var(--pri),var(--pri2));color:#fff;border:0}
+@media (prefers-color-scheme: dark){.tip{color:#0f1520}}.tip h3{color:inherit;opacity:.8}
+code{background:var(--soft);padding:1px 5px;border-radius:5px;font-size:13px}
+label.chk{display:flex;align-items:center;gap:10px;margin:8px 0}label.chk input{width:22px;height:22px;margin:0;flex:none}
+</style>
+</head>
+<body>
+<header><h1>Léxico</h1><small><span id="cnt"></span> <span id="syncDot" title="Sincronización"></span></small></header>
+<main>
+
+<section class="view on" id="v-hoy">
+  <div class="stats">
+    <div class="stat"><b id="st-streak">0</b><span>días de racha</span></div>
+    <div class="stat"><b id="st-learn">0</b><span>dominadas</span></div>
+    <div class="stat"><b id="st-due">0</b><span>por repasar</span></div>
+  </div>
+  <div class="card" id="dayCard"></div>
+  <div class="card">
+    <h3>Úsala en una frase</h3>
+    <p class="mut" style="margin:0">Escribe una oración con la palabra del día y compárala con el ejemplo. Escribir la palabra te ayuda a fijarla.</p>
+    <textarea id="dayTxt" placeholder="Escribe tu frase…"></textarea>
+    <button id="daySave">Guardar mi frase</button>
+    <div id="dayFb"></div>
+  </div>
+  <div class="card tip"><h3>Consejo de expresión</h3><div id="tipTxt"></div></div>
+</section>
+
+<section class="view" id="v-repaso">
+  <h2>Repaso espaciado</h2>
+  <p class="mut">Las palabras que dominas vuelven cada vez con menos frecuencia, y las que te cuestan regresan pronto.</p>
+  <div class="prog"><div id="rvProg" style="width:0"></div></div>
+  <div class="card flash" id="flash"></div>
+</section>
+
+<section class="view" id="v-retos">
+  <div class="seg" id="segRetos">
+    <button data-m="def" class="on">Definiciones</button>
+    <button data-m="inv">Significados</button>
+    <button data-m="sus">Sustituye</button>
+    <button data-m="ora">Oratoria</button>
+  </div>
+  <div id="retoBox"></div>
+</section>
+
+<section class="view" id="v-lexico">
+  <h2>Mi léxico</h2>
+  <div class="card">
+    <h3>Añadir palabra</h3>
+    <input id="nwW" placeholder="Palabra">
+    <input id="nwC" placeholder="Categoría (opcional)">
+    <textarea id="nwD" placeholder="Definición" style="min-height:60px"></textarea>
+    <input id="nwE" placeholder="Ejemplo de uso">
+    <input id="nwS" placeholder="Sinónimos, separados por comas">
+    <button id="nwSave" style="width:100%">Guardar</button>
+  </div>
+  <div class="card">
+    <input id="q" placeholder="Buscar…">
+    <div class="seg" id="segLex">
+      <button data-f="all" class="on">Todas</button><button data-f="new">Nuevas</button><button data-f="due">Por repasar</button><button data-f="ok">Dominadas</button>
+    </div>
+    <select id="catF"></select>
+    <div class="list" id="lexList"></div>
+  </div>
+</section>
+
+<section class="view" id="v-datos">
+  <h2>Datos</h2>
+  <div class="card" id="syncCard">
+    <h3>☁️ Sincronizar (celular ↔ PC)</h3>
+    <p class="mut" style="margin-top:0">Pega aquí la dirección de tu hoja de Google (termina en <code>/exec</code>). Úsala igual en el celular y en la PC. Tus palabras y tu progreso quedan en tu hoja; la pestaña <b>Palabras</b> puedes editarla como un Excel.</p>
+    <input id="syncUrl" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off">
+    <div class="row"><button id="bSyncSave">Guardar y sincronizar</button><button class="sec" id="bSyncNow">Sincronizar ahora</button></div>
+    <div id="syncInfo" class="mut" style="margin-top:6px"></div>
+  </div>
+  <div class="card">
+    <h3>Cargar palabras</h3>
+    <p class="mut" style="margin-top:0">Importa un archivo <b>.csv</b> o <b>.json</b>. Desde Excel, usa <i>Guardar como → CSV (delimitado por comas)</i>.</p>
+    <p class="mut">Columnas en este orden: <code>palabra</code> · <code>categoria</code> · <code>definicion</code> · <code>ejemplo</code> · <code>sinonimos</code>. El separador puede ser <code>;</code>, una coma o una tabulación. Los sinónimos van separados por comas, o por <code>|</code> si el separador es la coma.</p>
+    <input type="file" id="fImp" accept=".csv,.txt,.json,.tsv">
+    <p class="mut" style="margin:4px 0">También puedes pegar las filas aquí:</p>
+    <textarea id="pImp" placeholder="palabra;categoria;definicion;ejemplo;sinonimos&#10;dirimir;Verbos;Resolver una controversia.;El juez dirimió el conflicto.;resolver, zanjar"></textarea>
+    <label class="chk"><input type="checkbox" id="impReplace"> Reemplazar la base importada anterior (si no lo marcas, solo se añaden palabras)</label>
+    <button id="bImp" style="width:100%">Importar</button>
+    <div id="impOut"></div>
+  </div>
+  <div class="card">
+    <h3>Fuentes activas</h3>
+    <label class="chk"><input type="checkbox" id="useBase"> Incluir las <span id="nBase"></span> palabras base de la app</label>
+    <p class="mut" id="srcInfo"></p>
+    <div class="row"><button class="sec" id="bClrDb" style="color:var(--bad)">Borrar base importada</button></div>
+  </div>
+  <div class="card">
+    <h3>Respaldo y paso entre PC y celular</h3>
+    <p class="mut" style="margin-top:0">El progreso se guarda en este dispositivo. Para pasarlo al otro, descarga un respaldo aquí y cárgalo allá.</p>
+    <div class="row">
+      <button id="bExp">Descargar respaldo</button>
+      <button class="sec" id="bCsv">Exportar palabras a CSV</button>
+    </div>
+    <input type="file" id="fRes" accept=".json" style="margin-top:12px">
+    <button class="sec" id="bRes" style="width:100%">Restaurar desde respaldo</button>
+  </div>
+  <div class="card">
+    <h3>🔔 Avisos</h3>
+    <p class="mut" style="margin-top:0" id="nDesc">Recibe palabras como notificación durante el día.</p>
+    <label class="chk"><input type="checkbox" id="nOn"> Activar avisos</label>
+    <div class="row">
+      <label><span class="mut">Desde</span><select id="nFrom"></select></label>
+      <label><span class="mut">Hasta</span><select id="nTo"></select></label>
+      <label><span class="mut">Cada</span><select id="nEv"><option value="1">1 hora</option><option value="2">2 horas</option><option value="3">3 horas</option><option value="4">4 horas</option></select></label>
+    </div>
+    <button class="sec" id="nTest" style="width:100%">Probar un aviso</button>
+    <div id="nInfo" class="mut" style="margin-top:6px"></div>
+  </div>
+</section>
+</main>
+
+<nav id="nav">
+  <button data-v="hoy" class="on"><i>☀︎</i>Hoy</button>
+  <button data-v="repaso"><i>⟳</i>Repaso</button>
+  <button data-v="retos"><i>◎</i>Retos</button>
+  <button data-v="lexico"><i>❏</i>Léxico</button>
+  <button data-v="datos"><i>⇅</i>Datos</button>
+</nav>
+<div class="toast" id="toast"></div>
+
+<script>
+const B = [
+// [palabra, categoría, definición, ejemplo, sinónimos]
+["elocuente","Oratoria","Que habla o escribe con fluidez, claridad y fuerza para convencer o conmover.","Su exposición fue tan elocuente que el comité aprobó el proyecto sin objeciones.","expresivo, convincente, persuasivo"],
+["sucinto","Oratoria","Breve y preciso; que dice lo esencial con pocas palabras.","Presente un resumen sucinto de los avances: tres minutos como máximo.","conciso, escueto, breve"],
+["disertar","Oratoria","Razonar o exponer sobre un tema de forma extensa y ordenada.","El ingeniero disertó sobre los retos de la electrificación rural en zonas altoandinas.","exponer, conferenciar, discurrir"],
+["dilucidar","Oratoria","Aclarar o explicar un asunto que era confuso.","La reunión sirvió para dilucidar quién asume el costo de las servidumbres.","esclarecer, aclarar, elucidar"],
+["ahondar","Oratoria","Profundizar en el estudio o la explicación de un tema.","No ahondaré en los cálculos; me centraré en los resultados.","profundizar, indagar, penetrar"],
+["enfatizar","Oratoria","Destacar o dar especial importancia a algo al hablar o escribir.","Quiero enfatizar que la seguridad del personal es prioritaria.","recalcar, subrayar, remarcar"],
+["puntualizar","Oratoria","Precisar o detallar algo para evitar malentendidos.","Permítanme puntualizar que el plazo corre desde la firma del contrato.","precisar, especificar, concretar"],
+["matizar","Oratoria","Precisar una idea añadiendo distinciones o diferencias de grado.","Debo matizar esa cifra: corresponde solo a la etapa uno.","precisar, graduar, puntualizar"],
+["persuadir","Oratoria","Convencer a alguien con razones para que crea o haga algo.","Los datos de demanda lograron persuadir a la municipalidad.","convencer, inducir, mover"],
+["ameno","Oratoria","Grato, entretenido y agradable de escuchar o leer.","Una charla técnica también puede ser amena si se apoya en ejemplos reales.","grato, entretenido, agradable"],
+["vehemente","Oratoria","Que se expresa con pasión, fuerza e intensidad.","Defendió de manera vehemente la necesidad de ampliar la red.","apasionado, ardoroso, enérgico"],
+["asertivo","Oratoria","Que expresa sus opiniones con firmeza y respeto, sin agredir ni ceder.","Fue asertivo al rechazar el cambio de alcance sin sustento técnico.","firme, seguro, directo"],
+["ecuánime","Oratoria","Que actúa con imparcialidad y serenidad de juicio.","El evaluador fue ecuánime y reconoció los aciertos y las fallas del expediente.","imparcial, sereno, equilibrado"],
+["perspicaz","Oratoria","Que percibe con agudeza lo que otros no notan.","Una pregunta perspicaz del auditorio reveló un error en el metrado.","agudo, sagaz, perceptivo"],
+["sobrio","Oratoria","Moderado, sin adornos innecesarios.","Usó diapositivas sobrias: una idea y un gráfico por lámina.","austero, mesurado, sencillo"],
+["esgrimir","Argumentación","Usar un argumento o razón para defender una postura.","El contratista esgrimió las lluvias como causa del retraso.","argüir, blandir, alegar"],
+["aducir","Argumentación","Presentar pruebas o razones para sustentar algo.","El proyectista adujo que la norma vigente permite ese vano.","alegar, argumentar, invocar"],
+["refutar","Argumentación","Contradecir o rebatir con argumentos lo que otro afirma.","Con mediciones de campo logró refutar la observación del evaluador.","rebatir, impugnar, objetar"],
+["inferir","Argumentación","Sacar una conclusión a partir de hechos o indicios.","De las lecturas se infiere una sobrecarga en horas punta.","deducir, colegir, concluir"],
+["colegir","Argumentación","Deducir una cosa de otra; juntar datos para concluir.","De los registros se colige que el transformador opera al límite.","deducir, inferir, concluir"],
+["ambiguo","Argumentación","Que admite más de una interpretación y puede causar confusión.","La especificación era ambigua y cada postor la interpretó distinto.","equívoco, impreciso, confuso"],
+["pertinente","Argumentación","Que viene a propósito; oportuno y relacionado con el tema.","Es pertinente revisar el estudio de suelos antes de definir las cimentaciones.","oportuno, atinente, adecuado"],
+["subsanar","Redacción técnica","Reparar o corregir un defecto, error u omisión.","Se otorgó un plazo de diez días para subsanar las observaciones.","corregir, enmendar, rectificar"],
+["consignar","Redacción técnica","Dejar registrado por escrito un dato o una declaración.","La memoria descriptiva consigna la resistividad del terreno.","registrar, asentar, anotar"],
+["sustentar","Redacción técnica","Fundamentar algo con razones, datos o pruebas.","El cálculo mecánico sustenta la elección del poste de 13 m.","fundamentar, respaldar, justificar"],
+["corroborar","Redacción técnica","Confirmar algo con nuevos datos o pruebas.","Las mediciones corroboran los valores del estudio de cargas.","confirmar, ratificar, verificar"],
+["constatar","Redacción técnica","Comprobar y dejar constancia de un hecho.","En la inspección se constató el deterioro de las crucetas.","comprobar, verificar, evidenciar"],
+["pormenorizar","Redacción técnica","Describir o exponer algo con todo detalle.","El anexo pormenoriza los armados de cada estructura.","detallar, especificar, desglosar"],
+["exhaustivo","Redacción técnica","Que trata algo de forma completa, sin omitir nada.","Realizaron una revisión exhaustiva del presupuesto.","minucioso, completo, riguroso"],
+["acotar","Redacción técnica","Delimitar o fijar los límites de algo, como un alcance o un tema.","Conviene acotar el alcance a las localidades con mayor demanda.","delimitar, restringir, circunscribir"],
+["supeditar","Redacción técnica","Hacer que algo dependa del cumplimiento de otra cosa.","La ejecución queda supeditada a la aprobación del estudio.","subordinar, condicionar, sujetar"],
+["contemplar","Redacción técnica","Considerar o incluir algo dentro de un plan o documento.","El cronograma contempla seis meses de ejecución.","considerar, prever, incluir"],
+["precisar","Redacción técnica","Determinar o expresar algo de modo exacto.","Cabe precisar que el tramo B no forma parte del alcance.","especificar, puntualizar, aclarar"],
+["prever","Redacción técnica","Ver o conocer con anticipación lo que va a pasar y prepararse.","El diseño prevé una ampliación de carga del 30 %.","anticipar, pronosticar, prevenir"],
+["evidenciar","Redacción técnica","Hacer patente o demostrar algo de forma clara.","El panel fotográfico evidencia el estado de las estructuras.","demostrar, mostrar, patentizar"],
+["compatibilizar","Redacción técnica","Hacer que dos o más cosas coincidan o no se contradigan.","Hubo que compatibilizar los planos con el metrado.","armonizar, conciliar, concordar"],
+["coadyuvar","Verbos precisos","Contribuir o ayudar a que algo se logre.","La capacitación coadyuvó a reducir los incidentes.","contribuir, colaborar, ayudar"],
+["propiciar","Verbos precisos","Favorecer o crear las condiciones para que algo suceda.","El buen clima laboral propicia el cumplimiento de plazos.","favorecer, facilitar, promover"],
+["soslayar","Verbos precisos","Evitar o eludir una dificultad, o pasarla por alto.","No podemos soslayar el impacto ambiental del trazo.","eludir, evitar, esquivar"],
+["menoscabar","Verbos precisos","Disminuir el valor, la calidad o el prestigio de algo.","La falta de mantenimiento menoscaba la confiabilidad del sistema.","mermar, deteriorar, reducir"],
+["optimizar","Verbos precisos","Buscar la mejor manera de hacer algo, con mejores resultados.","Reubicar la subestación permitió optimizar la caída de tensión.","mejorar, perfeccionar, afinar"],
+["efectuar","Verbos precisos","Llevar a cabo una acción. Sirve para variar con 'realizar'.","El contratista efectuó las pruebas de aislamiento.","ejecutar, llevar a cabo, practicar"],
+["implementar","Verbos precisos","Poner en funcionamiento un plan, sistema o medida.","Implementaremos un protocolo de bloqueo y etiquetado.","aplicar, instaurar, poner en marcha"],
+["viabilizar","Verbos precisos","Hacer posible o viable un proyecto.","El financiamiento regional permitió viabilizar la obra.","posibilitar, habilitar, facilitar"],
+["dirimir","Verbos precisos","Resolver una controversia o desacuerdo.","El supervisor dirimió la discrepancia sobre los metrados.","resolver, zanjar, decidir"],
+["idóneo","Palabras cultas","Que es adecuado y apropiado para algo.","El cable autoportante es el más idóneo para este tramo.","apropiado, apto, adecuado"],
+["viable","Palabras cultas","Que puede llevarse a cabo por tener las condiciones necesarias.","El proyecto es viable técnica y económicamente.","factible, realizable, posible"],
+["inherente","Palabras cultas","Que por su naturaleza está unido de forma inseparable a algo.","El riesgo eléctrico es inherente a los trabajos en tensión.","intrínseco, propio, consustancial"],
+["paradigma","Palabras cultas","Modelo o ejemplo que sirve de referencia.","Este proyecto se convirtió en un paradigma de gestión comunitaria.","modelo, referente, patrón"],
+["sinergia","Palabras cultas","Acción conjunta cuyo resultado supera la suma de las partes.","La sinergia entre la municipalidad y la empresa aceleró la obra.","colaboración, cooperación, conjunción"],
+["fehaciente","Palabras cultas","Que prueba o acredita algo de forma indiscutible.","Adjuntamos prueba fehaciente de la libre disponibilidad del terreno.","indudable, irrefutable, auténtico"],
+["somero","Palabras cultas","Ligero, superficial, hecho sin detalle.","Haré un repaso somero antes de entrar a los resultados.","superficial, breve, sumario"],
+["no obstante","Conectores","Indica oposición: equivale a 'sin embargo'.","El presupuesto subió; no obstante, se mantiene dentro del límite.","sin embargo, aun así, con todo"],
+["asimismo","Conectores","Añade una idea en el mismo sentido: 'también', 'de igual forma'.","Asimismo, se adjunta el plano de detalle.","igualmente, de igual modo, además"],
+["por consiguiente","Conectores","Introduce una consecuencia de lo anterior.","La demanda creció; por consiguiente, se requiere un transformador mayor.","en consecuencia, por lo tanto, así pues"],
+["en efecto","Conectores","Confirma o refuerza lo dicho antes.","Se previó una sobrecarga y, en efecto, la medición lo confirmó.","efectivamente, ciertamente, así es"],
+["a su vez","Conectores","Indica una acción paralela o una consecuencia en cadena.","La línea alimenta la subestación, que a su vez abastece a tres anexos.","por su parte, simultáneamente"],
+["en suma","Conectores","Introduce un resumen o conclusión.","En suma, el proyecto es técnicamente viable y socialmente necesario.","en resumen, en síntesis, en conclusión"],
+];
+const BASE = B.map(a=>({w:a[0],c:a[1],d:a[2],e:a[3],s:a[4].split(",").map(x=>x.trim()),src:"base"}));
+const SUS = [
+["El ingeniero ___ los resultados ante el comité.",["expuso","dijo","habló","contó"],"'Exponer' es el verbo propio de una presentación formal."],
+["Es necesario ___ el error del metrado antes del viernes.",["subsanar","arreglar","hacer","ver"],"'Subsanar' es el término técnico para corregir una omisión o un defecto."],
+["La memoria descriptiva ___ los criterios de diseño.",["consigna","tiene","pone","hace"],"Los documentos 'consignan', 'contienen' o 'establecen' información."],
+["Las mediciones de campo ___ lo indicado en el estudio.",["corroboran","dicen","ponen","hacen"],"'Corroborar' significa confirmar con nuevos datos."],
+["Quiero ___ la importancia de la puesta a tierra.",["enfatizar","decir","poner","ver"],"'Enfatizar' destaca la idea; 'decir' es neutro y débil."],
+["La propuesta es ___ técnica y económicamente.",["viable","buena","bonita","hacible"],"'Viable' expresa que puede realizarse."],
+["Conviene ___ el alcance a tres localidades.",["acotar","poner","dejar","hacer"],"'Acotar' es delimitar con precisión."],
+["La falta de mantenimiento ___ la confiabilidad del sistema.",["menoscaba","baja","hace mal","quita"],"'Menoscabar' es disminuir el valor o la calidad."],
+["El contratista ___ las lluvias como causa del retraso.",["esgrimió","dio","puso","hizo"],"Un argumento se 'esgrime', se 'aduce' o se 'alega'."],
+["La aprobación está ___ a la disponibilidad presupuestal.",["supeditada","puesta","hecha","dada"],"'Supeditado a' significa que depende de otra condición."],
+["El cronograma ___ seis meses de ejecución.",["contempla","tiene","hace","da"],"Un plan 'contempla' o 'prevé' algo."],
+["El estudio ___ un ahorro del 15 % en pérdidas.",["evidencia","da","hace","pone"],"'Evidenciar' indica que se demuestra con claridad."],
+["Les voy a ___ cómo opera el seccionador.",["explicar","decir","hablar","contar"],"Ante un auditorio se 'explica' o se 'describe' un funcionamiento."],
+["La capacitación ___ a reducir los accidentes.",["coadyuvó","hizo","puso","dio"],"'Coadyuvar a' es contribuir a un logro. 'Ayudó' también vale, pero es más coloquial."],
+["No podemos ___ el impacto ambiental del trazo.",["soslayar","no ver","dejar","sacar"],"'Soslayar' es eludir o pasar por alto."],
+["El supervisor ___ la discrepancia entre las partes.",["dirimió","arregló","hizo","vio"],"Una controversia se 'dirime'."],
+["___, se adjunta el panel fotográfico.",["Asimismo","También así","Y además también","Igual"],"'Asimismo' añade información con un tono formal."],
+["La demanda creció; ___, se requiere un transformador mayor.",["por consiguiente","pero","sin embargo","aunque"],"'Por consiguiente' introduce una consecuencia."],
+["Se ___ la revisión de los planos con el metrado.",["compatibilizó","hizo","realizó la hechura de","puso"],"'Compatibilizar' es lograr que dos documentos coincidan."],
+["El nuevo trazo permitió ___ la caída de tensión.",["optimizar","hacer mejor","poner bien","arreglar"],"'Optimizar' es mejorar hasta el mejor resultado posible."],
+];
+const TIPS = [
+"Sustituye el verbo comodín ('hacer', 'realizar', 'ver', 'poner') por el verbo exacto: calcular, verificar, instalar, exponer.",
+"Antes de exponer, escribe en una sola frase lo que quieres que el público recuerde. Todo lo demás debe apoyar esa idea.",
+"Haz una pausa de dos segundos antes de una cifra importante. El silencio da peso a lo que viene.",
+"Evita las muletillas ('este…', 'o sea', 'básicamente'). Cuando no sepas qué decir, haz una pausa en lugar de rellenar.",
+"Usa la regla de tres: tres ideas, tres ejemplos, tres beneficios. El oído retiene bien los grupos de tres.",
+"Cambia de sujeto: en vez de 'se verificó', escribe 'el cálculo verifica' o 'el plano muestra'.",
+"Lee en voz alta lo que escribes. Si te quedas sin aire, la oración es demasiado larga.",
+"Aprende cada palabra con su ejemplo. Una palabra sin contexto se olvida en días.",
+"Usa la palabra nueva tres veces en las 24 horas siguientes: al hablar, al escribir y al pensar.",
+"Abre tu exposición con una pregunta, un dato sorprendente o un caso real, no con 'buenos días, mi nombre es…'.",
+"Para sonar seguro, termina las frases con entonación descendente. Si subes el tono al final, suena a duda.",
+"Lee 15 minutos al día de algo bien escrito, como ensayos o columnas de opinión, y subraya las palabras que no usarías tú.",
+"Un sinónimo no siempre es intercambiable: 'constatar' implica dejar constancia y 'verificar' implica comprobar contra un criterio.",
+"Grábate un minuto explicando tu trabajo. Escúchate y cuenta las repeticiones: es la forma más rápida de mejorar.",
+"Prefiere la voz activa: 'El contratista instaló 45 postes' tiene más fuerza que 'Fueron instalados 45 postes'.",
+];
+const TEMAS=["Explica a un alcalde por qué su comunidad necesita electrificación.","Presenta el avance de una obra con retraso y propón una solución.","Defiende tu diseño frente a una observación del evaluador.","Explica qué es una puesta a tierra a alguien sin formación técnica.","Convence a tu equipo de adoptar una nueva norma de seguridad.","Cuenta la experiencia de campo más difícil que has vivido.","Expón las ventajas de la energía solar en zonas aisladas.","Explica cómo organizas tu semana de trabajo.","Presenta un proyecto en un minuto, como si te encontraras a un inversionista en el ascensor.","Responde: ¿qué cualidades debe tener un buen ingeniero?","Explica por qué la lectura mejora la forma de hablar.","Argumenta a favor o en contra del trabajo remoto en ingeniería."];
+
+/* ---------- ESTADO (solo en este dispositivo) ---------- */
+const LS="lexico_offline_v1";
+const INTERVALS=[0,1,2,4,8,16,35];
+const fmtD=t=>t.getFullYear()+"-"+String(t.getMonth()+1).padStart(2,"0")+"-"+String(t.getDate()).padStart(2,"0");
+const today=()=>fmtD(new Date());
+const addDays=(k,n)=>{const [y,m,d]=k.split("-").map(Number);return fmtD(new Date(y,m-1,d+n))};
+const def=()=>({cards:{},db:[],custom:[],useBase:true,streak:0,lastDay:null,quiz:{ok:0,n:0},news:{day:null,n:0},offset:0,frases:[],notifEvery:0,syncUrl:"",lastSync:0,notif:{on:false,from:8,to:20,every:3}});
+let S=def();
+try{const raw=localStorage.getItem(LS);if(raw)S=Object.assign(def(),JSON.parse(raw))}catch(e){}
+function save(noSync){try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){toast("No se pudo guardar en este dispositivo")}if(!noSync&&typeof queueSync==="function")queueSync()}
+
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const norm=s=>String(s||"").trim().toLowerCase();
+function toast(t){const e=$("#toast");e.textContent=t;e.classList.add("on");clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove("on"),2400)}
+function hash(s){let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))>>>0;return h}
+
+function pool(){
+  const seen=new Set(),out=[];
+  for(const w of [...S.custom,...S.db,...(S.useBase?BASE:[])]){const k=norm(w.w);if(k&&!seen.has(k)){seen.add(k);out.push(w)}}
+  return out.length?out:BASE;
+}
+const key=w=>norm(w.w);
+const card=w=>S.cards[key(w)];
+const isDue=w=>{const c=card(w);return c&&c.due<=today()};
+function mastered(){const p=pool();return p.filter(w=>(card(w)||{}).box>=3).length}
+function markActivity(){const t=today();if(S.lastDay===t)return;S.streak=(S.lastDay===addDays(t,-1))?S.streak+1:1;S.lastDay=t;save();renderStats()}
+
+/* ---------- VOZ (del propio dispositivo, sin internet en la mayoría) ---------- */
+const canSpeak="speechSynthesis" in window;
+function speak(text){try{const u=new SpeechSynthesisUtterance(text);u.lang="es-ES";u.rate=.9;const v=speechSynthesis.getVoices().find(v=>v.lang&&v.lang.toLowerCase().startsWith("es"));if(v)u.voice=v;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+document.addEventListener("click",e=>{const s=e.target.closest("[data-say]");if(s)speak(s.dataset.say)});
+
+/* ---------- HOY ---------- */
+function wordOfDay(){const p=pool();if(dayOverride){const f=p.find(x=>key(x)===norm(dayOverride));if(f)return f}return p[(hash(today())+S.offset)%p.length]}
+function renderStats(){
+  $("#st-streak").textContent=(S.lastDay===today()||S.lastDay===addDays(today(),-1))?S.streak:0;
+  $("#st-learn").textContent=mastered();
+  $("#st-due").textContent=pool().filter(isDue).length;
+  $("#cnt").textContent=pool().length+" palabras";
+}
+function wordBlock(w){
+  return `<span class="chip">${esc(w.c||"General")}</span>
+  <div class="wrow"><div class="word">${esc(w.w)}</div>${canSpeak?`<button class="icon" data-say="${esc(w.w+". "+w.d+(w.e?". Por ejemplo: "+w.e:""))}" aria-label="Escuchar">🔊</button>`:""}</div>
+  <div class="def">${esc(w.d)}</div>${w.e?`<div class="ej">${esc(w.e)}</div>`:""}
+  ${w.s&&w.s.length?`<div class="mut" style="font-size:12px">SINÓNIMOS</div><div class="syn">${w.s.map(x=>`<span>${esc(x)}</span>`).join("")}</div>`:""}`;
+}
+function renderHoy(){
+  const w=wordOfDay(),inDeck=!!card(w);
+  $("#dayCard").innerHTML=wordBlock(w)+`<div class="row" style="margin-top:14px">
+    <button id="dayAdd" ${inDeck?"disabled":""}>${inDeck?"✓ En tu repaso":"Añadir a mi repaso"}</button>
+    <button class="sec" id="dayNext">Otra palabra</button></div>`;
+  $("#dayAdd").onclick=()=>{if(!card(w)){S.cards[key(w)]={box:0,due:today(),u:Date.now()};save();markActivity();renderHoy();renderStats();toast("Añadida al repaso")}};
+  $("#dayNext").onclick=()=>{dayOverride=null;S.offset++;save();$("#dayFb").innerHTML="";$("#dayTxt").value="";renderHoy()};
+  $("#tipTxt").textContent=TIPS[(hash(today())+S.offset)%TIPS.length];
+  const mine=S.frases.filter(f=>norm(f.w)===key(w));
+  $("#dayFb").innerHTML=mine.length?`<div class="fb ok"><b>Tus frases con «${esc(w.w)}»:</b><ul style="margin:6px 0;padding-left:18px">${mine.map(f=>`<li>${esc(f.t)}</li>`).join("")}</ul></div>`:"";
+}
+$("#daySave").onclick=()=>{
+  const w=wordOfDay(),t=$("#dayTxt").value.trim();if(t.length<5)return toast("Escribe primero tu frase");
+  const used=norm(t).includes(norm(w.w).slice(0,Math.max(4,norm(w.w).length-2)));
+  S.frases.push({w:w.w,t,d:today()});if(S.frases.length>300)S.frases=S.frases.slice(-300);
+  if(!card(w))S.cards[key(w)]={box:0,due:today(),u:Date.now()};
+  save();markActivity();$("#dayTxt").value="";renderHoy();
+  toast(used?"Frase guardada ✓":"Guardada, pero no veo la palabra en la frase");
+};
+
+/* ---------- REPASO ---------- */
+let queue=[],qi=0,qTotal=0,revealed=false;
+function buildQueue(extra){
+  const t=today();if(S.news.day!==t)S.news={day:t,n:0};
+  const p=pool(),due=p.filter(isDue),fresh=p.filter(w=>!card(w));
+  const room=Math.max(0,8-S.news.n);
+  let q=[...shuffle(due),...shuffle(fresh).slice(0,extra?5:room)];
+  if(extra&&!q.length)q=shuffle(p).slice(0,5);
+  queue=q;qi=0;qTotal=q.length;revealed=false;
+}
+function renderFlash(){
+  const box=$("#flash");$("#rvProg").style.width=qTotal?(qi/qTotal*100)+"%":"100%";
+  if(qi>=queue.length){
+    box.innerHTML=`<div style="text-align:center"><div class="word" style="font-size:28px">¡Listo por hoy! 🎯</div><p class="mut">Repasaste ${qTotal} palabra(s).</p><button id="rvMore" class="sec">Practicar 5 más</button></div>`;
+    $("#rvMore").onclick=()=>{buildQueue(true);renderFlash()};renderStats();return;
+  }
+  const w=queue[qi],isNew=!card(w);
+  if(!revealed){
+    box.innerHTML=`<div class="mut" style="font-size:12px">${qi+1} de ${qTotal} · ${isNew?"NUEVA":"REPASO"}</div><div class="word">${esc(w.w)}</div><p class="mut">¿Qué significa? Dilo en voz alta y úsala en una frase antes de ver la respuesta.</p><button id="rvShow" style="margin-top:10px">Mostrar significado</button>`;
+    $("#rvShow").onclick=()=>{revealed=true;renderFlash()};
+  }else{
+    box.innerHTML=wordBlock(w)+`<div class="row" style="margin-top:16px"><button class="sec" data-g="0" style="color:var(--bad)">No la sabía</button><button class="sec" data-g="1">Dudé</button><button data-g="2">La sé</button></div>`;
+    box.querySelectorAll("[data-g]").forEach(b=>b.onclick=()=>grade(w,+b.dataset.g));
+  }
+}
+function grade(w,g){
+  const k=key(w);let c=S.cards[k];if(!c){c={box:0,due:today()};S.news.n++}
+  if(g===0)c.box=0;else if(g===1)c.box=Math.max(1,c.box);else c.box=Math.min(INTERVALS.length-1,c.box+1);
+  c.due=addDays(today(),g===0?0:INTERVALS[c.box]);c.u=Date.now();S.cards[k]=c;
+  if(g===0)queue.push(w);qi++;revealed=false;save();markActivity();renderFlash();
+}
+
+/* ---------- RETOS ---------- */
+let retoMode="def",oraTimer=null;
+document.querySelectorAll("#segRetos button").forEach(b=>b.onclick=()=>{document.querySelectorAll("#segRetos button").forEach(x=>x.classList.remove("on"));b.classList.add("on");retoMode=b.dataset.m;clearInterval(oraTimer);oraTimer=null;renderReto()});
+function renderReto(){({def:retoDef,inv:retoInv,sus:retoSus,ora:retoOra})[retoMode]()}
+function scoreLine(){const p=S.quiz.n?Math.round(S.quiz.ok/S.quiz.n*100):0;return `<p class="mut" style="text-align:right;margin:4px 0">Aciertos: ${S.quiz.ok}/${S.quiz.n} (${p} %)</p>`}
+function optsHandler(box,correct,after){
+  box.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{
+    if(box._done)return;box._done=true;const ok=b.dataset.v===correct;S.quiz.n++;if(ok)S.quiz.ok++;save();markActivity();
+    box.querySelectorAll(".opt").forEach(x=>{if(x.dataset.v===correct)x.classList.add("ok")});if(!ok)b.classList.add("bad");after(ok);
+  });
+}
+function retoDef(){
+  const p=pool();if(p.length<4)return $("#retoBox").innerHTML=`<p class="mut">Necesitas al menos 4 palabras.</p>`;
+  const w=p[Math.floor(Math.random()*p.length)],opts=shuffle([w,...shuffle(p.filter(x=>x.w!==w.w)).slice(0,3)]);
+  $("#retoBox").innerHTML=scoreLine()+`<div class="card" id="rb"><h3>¿Qué palabra corresponde?</h3><div class="def" style="font-size:18px">${esc(w.d)}</div><div class="opts">${opts.map(o=>`<button class="opt" data-v="${esc(o.w)}">${esc(o.w)}</button>`).join("")}</div><div id="rf"></div></div>`;
+  optsHandler($("#rb"),w.w,ok=>{$("#rf").innerHTML=`<div class="fb ${ok?"ok":"bad"}"><b>${ok?"¡Correcto!":"Era «"+esc(w.w)+"»"}</b>${w.e?"<br><i>"+esc(w.e)+"</i>":""}</div><button id="rn" style="width:100%;margin-top:10px">Siguiente</button>`;if(!ok){S.cards[key(w)]={box:0,due:today(),u:Date.now()};save()}$("#rn").onclick=retoDef});
+}
+function retoInv(){
+  const p=pool();if(p.length<4)return $("#retoBox").innerHTML=`<p class="mut">Necesitas al menos 4 palabras.</p>`;
+  const w=p[Math.floor(Math.random()*p.length)],opts=shuffle([w,...shuffle(p.filter(x=>x.w!==w.w)).slice(0,3)]);
+  $("#retoBox").innerHTML=scoreLine()+`<div class="card" id="rb"><h3>¿Qué significa?</h3><div class="word" style="font-size:30px">${esc(w.w)}</div><div class="opts">${opts.map(o=>`<button class="opt" data-v="${esc(o.w)}">${esc(o.d)}</button>`).join("")}</div><div id="rf"></div></div>`;
+  optsHandler($("#rb"),w.w,ok=>{$("#rf").innerHTML=`<div class="fb ${ok?"ok":"bad"}"><b>${ok?"¡Correcto!":"Repasa esta"}</b>${w.e?"<br><i>"+esc(w.e)+"</i>":""}</div><button id="rn" style="width:100%;margin-top:10px">Siguiente</button>`;if(!ok){S.cards[key(w)]={box:0,due:today(),u:Date.now()};save()}$("#rn").onclick=retoInv});
+}
+function retoSus(){
+  const [f,opts,why]=SUS[Math.floor(Math.random()*SUS.length)],correct=opts[0];
+  $("#retoBox").innerHTML=scoreLine()+`<div class="card" id="rb"><h3>Elige la palabra más precisa</h3><div class="def" style="font-size:19px">${esc(f).replace("___","<b style='color:var(--acc)'>_____</b>")}</div><div class="opts">${shuffle(opts).map(o=>`<button class="opt" data-v="${esc(o)}">${esc(o)}</button>`).join("")}</div><div id="rf"></div></div>`;
+  optsHandler($("#rb"),correct,ok=>{$("#rf").innerHTML=`<div class="fb ${ok?"ok":"bad"}"><b>${ok?"¡Exacto!":"Mejor: «"+esc(correct)+"»"}</b><br>${esc(why)}</div><button id="rn" style="width:100%;margin-top:10px">Siguiente</button>`;$("#rn").onclick=retoSus});
+}
+function retoOra(){
+  const tema=TEMAS[Math.floor(Math.random()*TEMAS.length)],ws=shuffle(pool()).slice(0,3);
+  $("#retoBox").innerHTML=`<div class="card"><h3>Reto de exposición</h3><div class="def" style="font-size:19px;font-weight:600">${esc(tema)}</div>
+  <p class="mut">Habla en voz alta e incluye estas tres palabras:</p><div class="big3">${ws.map(w=>`<span>${esc(w.w)}</span>`).join("")}</div>
+  <details class="mut"><summary>Ver significados</summary>${ws.map(w=>`<p><b>${esc(w.w)}:</b> ${esc(w.d)}</p>`).join("")}</details>
+  <div class="seg" id="dur"><button data-s="60" class="on">1 min</button><button data-s="90">1:30</button><button data-s="120">2 min</button></div>
+  <div class="timer" id="tm">1:00</div><div class="row"><button id="tGo">Empezar</button><button class="sec" id="tNew">Otro tema</button></div><div id="tEnd"></div>
+  <p class="mut" style="margin-top:14px">Truco: grábate con el celular y escúchate después. Cuenta las muletillas.</p></div>`;
+  let secs=60;const fmt=s=>Math.floor(s/60)+":"+String(s%60).padStart(2,"0");
+  document.querySelectorAll("#dur button").forEach(b=>b.onclick=()=>{if(oraTimer)return;document.querySelectorAll("#dur button").forEach(x=>x.classList.remove("on"));b.classList.add("on");secs=+b.dataset.s;$("#tm").textContent=fmt(secs)});
+  $("#tNew").onclick=()=>{clearInterval(oraTimer);oraTimer=null;retoOra()};
+  $("#tGo").onclick=()=>{
+    if(oraTimer){clearInterval(oraTimer);oraTimer=null;$("#tGo").textContent="Empezar";return}
+    let left=secs;$("#tGo").textContent="Detener";
+    oraTimer=setInterval(()=>{left--;$("#tm").textContent=fmt(Math.max(0,left));
+      if(left<=0){clearInterval(oraTimer);oraTimer=null;$("#tGo").textContent="Empezar";
+        $("#tEnd").innerHTML=`<div class="fb"><b>¡Tiempo!</b> ¿Cuántas palabras usaste con naturalidad?<div class="row" style="margin-top:8px">${[0,1,2,3].map(n=>`<button class="sec" data-n="${n}">${n}</button>`).join("")}</div></div>`;
+        $("#tEnd").querySelectorAll("[data-n]").forEach(b=>b.onclick=()=>{markActivity();ws.forEach(w=>{if(!card(w))S.cards[key(w)]={box:0,due:today(),u:Date.now()}});save();$("#tEnd").innerHTML=`<div class="fb ok">${+b.dataset.n===3?"¡Excelente!":"Las palabras quedaron en tu repaso."}</div>`});
+      }},1000);
+  };
+}
+
+/* ---------- LÉXICO ---------- */
+$("#nwSave").onclick=()=>{
+  const w=$("#nwW").value.trim(),d=$("#nwD").value.trim();if(!w||!d)return toast("Falta la palabra o la definición");
+  if(pool().some(x=>key(x)===norm(w)))return toast("Esa palabra ya existe");
+  S.custom.push({w,c:$("#nwC").value.trim()||"Mi palabra",d,e:$("#nwE").value.trim(),s:$("#nwS").value.split(",").map(x=>x.trim()).filter(Boolean),src:"mine"});
+  S.cards[norm(w)]={box:0,due:today(),u:Date.now()};save();markActivity();
+  ["#nwW","#nwC","#nwD","#nwE","#nwS"].forEach(s=>$(s).value="");renderLex();renderStats();toast("Guardada: "+w);
+};
+let lexF="all";
+document.querySelectorAll("#segLex button").forEach(b=>b.onclick=()=>{document.querySelectorAll("#segLex button").forEach(x=>x.classList.remove("on"));b.classList.add("on");lexF=b.dataset.f;renderLex()});
+$("#q").oninput=renderLex;$("#catF").onchange=renderLex;
+function renderCats(){
+  const cats=[...new Set(pool().map(w=>w.c||"General"))].sort((a,b)=>a.localeCompare(b,"es"));
+  const cur=$("#catF").value;$("#catF").innerHTML=`<option value="">Todas las categorías</option>`+cats.map(c=>`<option>${esc(c)}</option>`).join("");$("#catF").value=cats.includes(cur)?cur:"";
+}
+function renderLex(){
+  renderCats();
+  const q=norm($("#q").value),cat=$("#catF").value;let p=pool();
+  if(lexF==="new")p=p.filter(w=>!card(w));else if(lexF==="due")p=p.filter(isDue);else if(lexF==="ok")p=p.filter(w=>(card(w)||{}).box>=3);
+  if(cat)p=p.filter(w=>(w.c||"General")===cat);
+  if(q)p=p.filter(w=>norm(w.w+" "+w.d).includes(q));
+  p=[...p].sort((a,b)=>a.w.localeCompare(b.w,"es"));
+  const shown=p.slice(0,300);
+  $("#lexList").innerHTML=(p.length?`<p class="mut">${p.length} palabra(s)</p>`:"")+(shown.length?shown.map(w=>{const b=(card(w)||{box:-1}).box;return `<div class="it"><div class="top"><b>${esc(w.w)}<span class="tag">${esc(w.c||"General")}</span></b><div class="lvl">${[1,2,3,4,5].map(i=>`<i class="${b>=i?"f":""}"></i>`).join("")}</div></div>
+  <div class="more">${esc(w.d)}${w.e?`<div class="ej">${esc(w.e)}</div>`:""}${w.s&&w.s.length?`<span class="mut">Sinónimos: ${esc(w.s.join(", "))}</span>`:""}
+  <div class="row" style="margin-top:8px">${canSpeak?`<button class="sec" data-say="${esc(w.w+". "+(w.e||w.d))}">🔊 Escuchar</button>`:""}${w.src==="mine"?`<button class="sec" data-del="${esc(w.w)}" style="color:var(--bad)">Eliminar</button>`:""}</div></div></div>`}).join(""):`<p class="mut">No hay palabras en esta vista.</p>`);
+}
+$("#lexList").addEventListener("click",e=>{
+  const d=e.target.closest("[data-del]");if(d){const k=norm(d.dataset.del);S.custom=S.custom.filter(x=>key(x)!==k);delete S.cards[k];save();renderLex();renderStats();return}
+  if(e.target.closest("[data-say]"))return;const it=e.target.closest(".it");if(it)it.classList.toggle("open");
+});
+
+/* ---------- IMPORTAR / EXPORTAR ---------- */
+function parseCSV(text){
+  text=text.replace(/^﻿/,"");
+  const first=text.split(/\r?\n/).find(l=>l.trim())||"";
+  const cnt=ch=>(first.match(new RegExp(ch==="\t"?"\t":"\\"+ch,"g"))||[]).length;
+  const delim=[";","\t",","].sort((a,b)=>cnt(b)-cnt(a))[0];
+  const rows=[];let row=[],cell="",q=false;
+  for(let i=0;i<text.length;i++){
+    const c=text[i];
+    if(q){if(c==='"'){if(text[i+1]==='"'){cell+='"';i++}else q=false}else cell+=c}
+    else if(c==='"')q=true;
+    else if(c===delim){row.push(cell);cell=""}
+    else if(c==="\n"||c==="\r"){if(c==="\r"&&text[i+1]==="\n")i++;row.push(cell);rows.push(row);row=[];cell=""}
+    else cell+=c;
+  }
+  if(cell||row.length){row.push(cell);rows.push(row)}
+  return {rows:rows.filter(r=>r.some(x=>x.trim())),delim};
+}
+function rowsToWords(rows,delim){
+  let start=0;
+  if(rows.length&&/^palabra|^word|^término|^termino/i.test(norm(rows[0][0])))start=1;
+  const synSep=delim===","?"|":/[,|]/;
+  return rows.slice(start).map(r=>({w:(r[0]||"").trim(),c:(r[1]||"").trim()||"Importada",d:(r[2]||"").trim(),e:(r[3]||"").trim(),s:(r[4]||"").split(synSep).map(x=>x.trim()).filter(Boolean),src:"db"})).filter(w=>w.w&&w.d);
+}
+function jsonToWords(arr){
+  if(!Array.isArray(arr))arr=arr.palabras||arr.words||arr.db||[];
+  return arr.map(o=>Array.isArray(o)?{w:o[0],c:o[1],d:o[2],e:o[3],s:o[4]}:{w:o.palabra??o.w??o.word,c:o.categoria??o.categoría??o.c,d:o.definicion??o.definición??o.d,e:o.ejemplo??o.e,s:o.sinonimos??o.sinónimos??o.s})
+    .map(o=>({w:String(o.w||"").trim(),c:String(o.c||"Importada").trim(),d:String(o.d||"").trim(),e:String(o.e||"").trim(),s:Array.isArray(o.s)?o.s.map(String):String(o.s||"").split(/[,|]/).map(x=>x.trim()).filter(Boolean),src:"db"})).filter(w=>w.w&&w.d);
+}
+function importText(text,name){
+  let words;
+  if(/\.json$/i.test(name||"")||/^\s*[\[{]/.test(text)){try{words=jsonToWords(JSON.parse(text))}catch(e){return showImp("El JSON no es válido.",false)}}
+  else{const {rows,delim}=parseCSV(text);words=rowsToWords(rows,delim)}
+  if(!words.length)return showImp("No encontré filas válidas. Cada fila necesita al menos la palabra (columna 1) y la definición (columna 3).",false);
+  const replace=$("#impReplace").checked;
+  if(S.syncUrl){ // con sincronización, las nuevas van a tu hoja de Google
+    const have=new Set(pool().map(key));let added=0,dup=0;
+    for(const w of words){const k=key(w);if(have.has(k)){dup++;continue}have.add(k);S.custom.push({...w,src:"mine"});added++}
+    save();renderAll();syncNow(true);
+    return showImp(`✓ ${added} palabra(s) añadida(s)${dup?` · ${dup} repetida(s) omitida(s)`:""}. Se subirán a tu hoja de Google.`,true);
+  }
+  const base=replace?[]:S.db;const seen=new Set(base.map(key));let added=0,dup=0;
+  const out=[...base];for(const w of words){const k=key(w);if(seen.has(k)){dup++;continue}seen.add(k);out.push(w);added++}
+  S.db=out;save();renderAll();
+  showImp(`✓ ${added} palabra(s) importada(s)${dup?` · ${dup} repetida(s) omitida(s)`:""}. Ahora tienes ${pool().length} palabras activas.`,true);
+}
+function showImp(t,ok){$("#impOut").innerHTML=`<div class="fb ${ok?"ok":"bad"}">${esc(t)}</div>`}
+$("#bImp").onclick=()=>{
+  const f=$("#fImp").files[0],txt=$("#pImp").value.trim();
+  if(f){const r=new FileReader();r.onload=()=>{importText(r.result,f.name);$("#fImp").value=""};r.onerror=()=>showImp("No pude leer el archivo.",false);r.readAsText(f,"UTF-8")}
+  else if(txt){importText(txt,"");$("#pImp").value=""}
+  else showImp("Elige un archivo o pega las filas.",false);
+};
+$("#useBase").onchange=e=>{S.useBase=e.target.checked;save();renderAll()};
+$("#bClrDb").onclick=e=>{
+  if(!e.target._armed){e.target._armed=true;e.target.textContent="Toca otra vez para confirmar";setTimeout(()=>{e.target._armed=false;e.target.textContent="Borrar base importada"},3000);return}
+  S.db=[];save();renderAll();toast("Base importada borrada");
+};
+function download(name,text,type){
+  const blob=new Blob([text],{type});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);
+}
+$("#bExp").onclick=()=>download(`lexico_respaldo_${today()}.json`,JSON.stringify(S),"application/json");
+$("#bCsv").onclick=()=>{
+  const q=v=>'"'+String(v??"").replace(/"/g,'""')+'"';
+  const lines=["palabra;categoria;definicion;ejemplo;sinonimos",...pool().map(w=>[w.w,w.c,w.d,w.e,(w.s||[]).join(", ")].map(q).join(";"))];
+  download(`lexico_palabras_${today()}.csv`,"﻿"+lines.join("\r\n"),"text/csv");
+};
+$("#bRes").onclick=()=>{
+  const f=$("#fRes").files[0];if(!f)return toast("Elige primero el archivo de respaldo");
+  const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!d.cards)throw 0;S=Object.assign(def(),d);save();renderAll();toast("Respaldo restaurado ✓")}catch(e){toast("Ese archivo no es un respaldo de Léxico")}};r.readAsText(f);
+};
+
+/* ---------- SINCRONIZACIÓN (hoja de Google: gratis y sin Claude) ---------- */
+const isNative=!!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform());
+let syncTm=null,syncing=false,syncAgain=false,dayOverride=null;
+function queueSync(){if(!S.syncUrl)return;clearTimeout(syncTm);syncTm=setTimeout(()=>syncNow(false),8000)}
+function setDot(st){const m={ok:"☁️✓",busy:"☁️…",err:"☁️⚠",off:"☁️✕"};const e=$("#syncDot");if(e)e.textContent=S.syncUrl?(m[st]||""):"";renderSyncInfo(st)}
+function renderSyncInfo(st){
+  const e=$("#syncInfo");if(!e)return;
+  if(!S.syncUrl){e.textContent="Sin sincronizar: los datos solo están en este dispositivo.";return}
+  if(st==="busy"){e.textContent="Sincronizando…";return}
+  if(st==="err")return;
+  e.textContent=S.lastSync?"Última sincronización: "+new Date(S.lastSync).toLocaleString("es-PE"):"Aún no se ha sincronizado.";
+}
+function syncPayload(){return {cards:S.cards,frases:S.frases,streak:S.streak,lastDay:S.lastDay,quiz:S.quiz,useBase:S.useBase,t:Date.now()}}
+function mergeRemote(r){
+  if(!r)return;
+  const rc=r.cards||{};for(const k in rc){const a=S.cards[k],b=rc[k];if(b&&(!a||(b.u||0)>(a.u||0)))S.cards[k]=b}
+  const seen=new Set(S.frases.map(f=>f.w+"|"+f.t));
+  for(const f of (r.frases||[]))if(!seen.has(f.w+"|"+f.t)){S.frases.push(f);seen.add(f.w+"|"+f.t)}
+  if(r.lastDay&&(!S.lastDay||r.lastDay>S.lastDay||(r.lastDay===S.lastDay&&(r.streak||0)>S.streak))){S.lastDay=r.lastDay;S.streak=r.streak||0}
+  if(r.quiz&&(r.quiz.n||0)>(S.quiz.n||0))S.quiz=r.quiz;
+}
+async function syncNow(manual){
+  if(!S.syncUrl)return;
+  if(syncing){syncAgain=true;return}
+  if(!navigator.onLine){setDot("off");if(manual)toast("Sin internet: se sincronizará cuando vuelva la conexión");return}
+  syncing=true;setDot("busy");
+  try{
+    const g=await fetch(S.syncUrl+(S.syncUrl.includes("?")?"&":"?")+"a=get&_="+Date.now(),{redirect:"follow"});
+    const remote=await g.json();if(remote.error)throw new Error(remote.error);
+    mergeRemote(remote.state);
+    const rk=new Set((remote.words||[]).map(w=>norm(w.w)));
+    const add=S.custom.filter(w=>!rk.has(key(w))).map(w=>({w:w.w,c:w.c||"",d:w.d,e:w.e||"",s:(w.s||[]).join(", ")}));
+    const p=await fetch(S.syncUrl,{method:"POST",redirect:"follow",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({state:syncPayload(),add})});
+    const pr=await p.json();if(!pr.ok)throw new Error(pr.error||"respuesta inválida");
+    S.db=(pr.words||[]).map(w=>({w:w.w,c:w.c||"Importada",d:w.d,e:w.e||"",s:w.s||[],src:"db"}));
+    S.custom=[];S.lastSync=Date.now();save(true);renderAll();setDot("ok");
+    if(manual)toast("Sincronizado ✓");
+  }catch(e){
+    setDot("err");const i=$("#syncInfo");if(i)i.textContent="No se pudo sincronizar ("+(e.message||e)+"). Revisa la dirección y tu conexión.";
+    if(manual)toast("No se pudo sincronizar");
+  }
+  syncing=false;if(syncAgain){syncAgain=false;queueSync()}
+}
+$("#bSyncSave").onclick=()=>{
+  const u=$("#syncUrl").value.trim();
+  if(u&&!/^https:\/\/script\.google(usercontent)?\.com\//.test(u))return toast("La dirección debe empezar con https://script.google.com/");
+  if(u&&!S.syncUrl&&S.db.length){S.custom=[...S.custom,...S.db.map(w=>({...w,src:"mine"}))];S.db=[]} // sube tu base importada a la hoja
+  S.syncUrl=u;save(true);setDot("ok");if(u)syncNow(true);else{renderAll();toast("Sincronización desactivada")}
+};
+$("#bSyncNow").onclick=()=>{if(!S.syncUrl)return toast("Primero pega la dirección de tu hoja");syncNow(true)};
+
+/* ---------- AVISOS ---------- */
+const LN=()=>window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.LocalNotifications;
+let webTimer=null;
+function randWord(){const p=pool(),due=p.filter(isDue);const src=(due.length&&Math.random()<.5)?due:p;return src[Math.floor(Math.random()*src.length)]}
+function slotHours(){const {from,to,every}=S.notif,hs=[];if(from<=to)for(let h=from;h<=to;h+=every)hs.push(h);return hs}
+function fillNotifUI(){
+  const hrs=[...Array(24).keys()].map(h=>`<option value="${h}">${String(h).padStart(2,"0")}:00</option>`).join("");
+  if(!$("#nFrom").options.length){$("#nFrom").innerHTML=hrs;$("#nTo").innerHTML=hrs}
+  const N=S.notif;$("#nOn").checked=N.on;$("#nFrom").value=N.from;$("#nTo").value=N.to;$("#nEv").value=N.every;
+  $("#nDesc").textContent=isNative?"Notificaciones en tu celular, aunque la app esté cerrada y sin internet.":"Avisos en la PC mientras la app esté abierta (puede estar minimizada).";
+  const upd=()=>{S.notif={on:$("#nOn").checked,from:+$("#nFrom").value,to:+$("#nTo").value,every:+$("#nEv").value};save();if(isNative)scheduleNotifs(true);else{setupWebNotif();if(S.notif.on)webNotify()}};
+  ["#nOn","#nFrom","#nTo","#nEv"].forEach(s=>$(s).onchange=upd);
+}
+async function scheduleNotifs(ask){
+  const ln=LN();if(!ln)return;
+  try{
+    const perm=ask?await ln.requestPermissions():await ln.checkPermissions();
+    if(perm.display!=="granted"){if(ask)$("#nInfo").textContent="Permite las notificaciones de Léxico en los ajustes de Android.";return}
+    const pend=await ln.getPending();if(pend.notifications.length)await ln.cancel({notifications:pend.notifications.map(n=>({id:n.id}))});
+    if(!S.notif.on){$("#nInfo").textContent="Avisos desactivados.";return}
+    const list=[],now=new Date();let id=1;
+    for(let d=0;d<7;d++)for(const h of slotHours()){
+      const at=new Date(now.getFullYear(),now.getMonth(),now.getDate()+d,h,Math.floor(Math.random()*10),0);if(at<=now)continue;
+      const w=randWord();
+      list.push({id:id++,title:"📘 "+w.w,body:(w.d+(w.e?" — "+w.e:"")).slice(0,240),largeBody:w.d+(w.e?"\n\nEj.: "+w.e:"")+(w.s&&w.s.length?"\n\nSinónimos: "+w.s.join(", "):""),schedule:{at,allowWhileIdle:true},extra:{w:w.w}});
+    }
+    list.push({id:9999,title:"Léxico",body:"Abre la app para recibir nuevas palabras y mantener tu racha.",schedule:{at:new Date(now.getFullYear(),now.getMonth(),now.getDate()+7,S.notif.from,15),allowWhileIdle:true}});
+    await ln.schedule({notifications:list});
+    $("#nInfo").textContent=`✓ ${list.length-1} avisos programados para los próximos 7 días. Se renuevan cada vez que abres la app.`;
+  }catch(e){$("#nInfo").textContent="No se pudieron programar los avisos: "+(e.message||e)}
+}
+async function webNotify(){
+  if(!("Notification" in window))return $("#nInfo").textContent="Este navegador no permite avisos.";
+  let perm=Notification.permission;if(perm==="default"){try{perm=await Notification.requestPermission()}catch(e){}}
+  if(perm!=="granted")return $("#nInfo").textContent="Los avisos están bloqueados. Permítelos en la configuración del sitio.";
+  const w=randWord(),title="📘 "+w.w,body=(w.d+(w.e?" Ej.: "+w.e:"")).slice(0,250);
+  try{const reg=navigator.serviceWorker&&await navigator.serviceWorker.getRegistration();if(reg)await reg.showNotification(title,{body,icon:"icon-192.png"});else new Notification(title,{body})}
+  catch(e){try{new Notification(title,{body})}catch(_){}}
+  $("#nInfo").textContent="Avisos activos ✓";
+}
+function setupWebNotif(){
+  clearInterval(webTimer);if(!S.notif.on||isNative)return;let last=Date.now();
+  webTimer=setInterval(()=>{const h=new Date().getHours();if(h>=S.notif.from&&h<=S.notif.to&&Date.now()-last>=S.notif.every*3600000){last=Date.now();webNotify()}},60000);
+}
+$("#nTest").onclick=async()=>{
+  if(!isNative)return webNotify();
+  const ln=LN();if(!ln)return;
+  try{const p=await ln.requestPermissions();if(p.display!=="granted")return $("#nInfo").textContent="Permite las notificaciones en los ajustes de Android.";
+    const w=randWord();await ln.schedule({notifications:[{id:8888,title:"📘 "+w.w,body:w.d,schedule:{at:new Date(Date.now()+3000)},extra:{w:w.w}}]});toast("Llegará en 3 segundos")}
+  catch(e){toast("No se pudo enviar el aviso")}
+};
+
+/* ---------- PLATAFORMA ---------- */
+function initPlatform(){
+  if(isNative){
+    const ln=LN();
+    if(ln){ln.addListener("localNotificationActionPerformed",ev=>{const w=ev&&ev.notification&&ev.notification.extra&&ev.notification.extra.w;if(w){dayOverride=w;show("hoy")}});scheduleNotifs(false)}
+    const app=Capacitor.Plugins.App;
+    if(app){
+      app.addListener("backButton",()=>{const on=document.querySelector(".view.on");if(on&&on.id!=="v-hoy")show("hoy");else app.exitApp()});
+      app.addListener("appStateChange",st=>{if(st.isActive){syncNow(false);scheduleNotifs(false)}else if(syncTm){clearTimeout(syncTm);syncNow(false)}});
+    }
+  }else{
+    if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{});
+    setupWebNotif();
+    document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")syncNow(false);else if(syncTm){clearTimeout(syncTm);syncNow(false)}});
+  }
+  window.addEventListener("online",()=>syncNow(false));
+  setDot("ok");if(S.syncUrl)syncNow(false);
+}
+
+/* ---------- NAV ---------- */
+function show(v){
+  document.querySelectorAll(".view").forEach(x=>x.classList.toggle("on",x.id==="v-"+v));
+  document.querySelectorAll("#nav button").forEach(x=>x.classList.toggle("on",x.dataset.v===v));
+  if(v==="repaso"){buildQueue(false);renderFlash()}
+  if(v==="retos")renderReto();if(v==="lexico")renderLex();if(v==="hoy"){renderHoy();renderStats()}if(v==="datos")renderDatos();
+  window.scrollTo(0,0);
+}
+document.querySelectorAll("#nav button").forEach(b=>b.onclick=()=>show(b.dataset.v));
+function renderDatos(){
+  $("#useBase").checked=S.useBase;$("#nBase").textContent=BASE.length;$("#syncUrl").value=S.syncUrl||"";renderSyncInfo();fillNotifUI();
+  $("#srcInfo").textContent=`Base de la app: ${S.useBase?BASE.length:0} · Importadas: ${S.db.length} · Tuyas: ${S.custom.length} · Total activo: ${pool().length}`;
+}
+function renderAll(){renderStats();renderHoy();renderDatos();if($("#v-lexico").classList.contains("on"))renderLex()}
+renderAll();initPlatform();
+</script>
+</body>
+</html>

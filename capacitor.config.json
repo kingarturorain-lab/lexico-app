@@ -1,0 +1,8 @@
+{
+  "appId": "pe.ivan.lexico",
+  "appName": "Léxico",
+  "webDir": "www",
+  "plugins": {
+    "LocalNotifications": { "iconColor": "#1f3a5f" }
+  }
+}
